@@ -20,19 +20,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Prepare static site
+      - name: Prepare static site assets
         run: |
-          mkdir -p public-site/images
-          cp homayoun-golestan-site/public/hg-mark.svg public-site/hg-mark.svg
-          cp homayoun-golestan-site/public/favicon.svg public-site/favicon.svg
-          if [ -d homayoun-golestan-site/public/images ]; then
-            cp -R homayoun-golestan-site/public/images/. public-site/images/
-          fi
-          cp public-site/index.html public-site/index.html
+          mkdir -p docs/images
+          cp -R homayoun-golestan-site/public/images/. docs/images/
+          cp homayoun-golestan-site/public/hg-mark.svg docs/hg-mark.svg
+          cp homayoun-golestan-site/public/favicon.svg docs/favicon.svg
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: public-site
+          path: docs
   deploy:
     environment:
       name: github-pages
