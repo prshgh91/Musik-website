@@ -1,0 +1,45 @@
+name: Deploy artist website to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Prepare static site
+        run: |
+          mkdir -p public-site/images
+          cp homayoun-golestan-site/public/hg-mark.svg public-site/hg-mark.svg
+          cp homayoun-golestan-site/public/favicon.svg public-site/favicon.svg
+          if [ -d homayoun-golestan-site/public/images ]; then
+            cp -R homayoun-golestan-site/public/images/. public-site/images/
+          fi
+          cp public-site/index.html public-site/index.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
