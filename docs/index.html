@@ -39,7 +39,7 @@ async function loadPublic(){
  works=w.data||[];timeline=t.data||[];courses=c.data||[];posts=b.data||[];
 }
 function heading(kicker,title,desc=''){return '<div class="page-intro"><p class="eyebrow">'+kicker+'</p><h1 class="page-title">'+title+'</h1><p class="lead">'+desc+'</p></div>'}
-function workCards(){return works.length?'<div class="cards">'+works.map(x=>'<article class="work-card">'+(x.cover_path?'<img src="'+esc(imgPath(x.cover_path))+'" alt="'+esc(x.title)+'">':'<img src="./images/instagram-1.webp" alt="Artist archive">')+'<div class="work-info"><p class="eyebrow">'+esc(x.category||'WORK')+' '+(x.year?'· '+esc(x.year):'')+'</p><h3>'+esc(x.title)+'</h3><p class="muted">'+esc(x.description||'Further details pending.')+'</p></div></article>').join('')+'</div>':'<div class="empty">No works have been published yet. Verified titles and credits will appear here once added by the artist.</div>'}
+function workCards(){return works.length?'<div class="cards">'+works.map(x=>'<article class="work-card">'+(x.cover_path?'<img src="'+esc(imgPath(x.cover_path))+'" alt="'+esc(x.title)+'">':'<img src="./images/instagram-01.webp" alt="Artist archive">')+'<div class="work-info"><p class="eyebrow">'+esc(x.category||'WORK')+' '+(x.year?'· '+esc(x.year):'')+'</p><h3>'+esc(x.title)+'</h3><p class="muted">'+esc(x.description||'Further details pending.')+'</p></div></article>').join('')+'</div>':'<div class="empty">No works have been published yet. Verified titles and credits will appear here once added by the artist.</div>'}
 function render(){
  const route=(location.hash||'#home').slice(1).split('?')[0]||'home';
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+route));
