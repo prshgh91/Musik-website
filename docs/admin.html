@@ -7,11 +7,11 @@
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://onfwdgwynwvxkgxwnhzw.supabase.co','sb_publishable_LbfwZs9nl26GuORlSN9Nkg_TIAaxwzi');
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const S={works:['آثار','title:عنوان','year:سال','category:دسته (Piano, Chamber…)','description*:توضیح','cover_path@:عکس جلد'],
-timeline_events:['کنسرت و رویداد','title:عنوان','event_date#:تاریخ','location:مکان','description*:توضیح'],
-courses:['دوره‌ها','title:عنوان','summary*:خلاصه','duration:مدت','format:شیوه برگزاری'],
-blog_posts:['بلاگ','title:عنوان','excerpt:خلاصه','content*:متن'],
-site_profile:['بیوگرافی','biography*:بیوگرافی انگلیسی'],
+const S={works:['آثار','title:عنوان','year:سال','category:دسته (Piano, Chamber…)','description*:توضیح','title_fa:عنوان فارسی','description_fa*:توضیح فارسی','cover_path@:عکس جلد'],
+timeline_events:['کنسرت و رویداد','title:عنوان','event_date#:تاریخ','location:مکان','description*:توضیح','title_fa:عنوان فارسی','location_fa:مکان فارسی','description_fa*:توضیح فارسی'],
+courses:['دوره‌ها','title:عنوان','summary*:خلاصه','duration:مدت','format:شیوه برگزاری','title_fa:عنوان فارسی','summary_fa*:خلاصه فارسی','duration_fa:مدت فارسی','format_fa:شیوه برگزاری فارسی'],
+blog_posts:['بلاگ','title:عنوان','excerpt:خلاصه','content*:متن','title_fa:عنوان فارسی','excerpt_fa:خلاصه فارسی','content_fa*:متن فارسی'],
+site_profile:['بیوگرافی','biography*:بیوگرافی انگلیسی','biography_fa*:بیوگرافی فارسی'],
 contact_messages:['پیام‌ها']};
 let tab='works',rows=[],cur=null;
 const say=e=>$('#msg').textContent=e?'خطا: '+e.message:'انجام شد';
