@@ -72,6 +72,7 @@ body.playing .disc{animation-play-state:running}@keyframes spin{to{transform:rot
 .posters figure.wait{opacity:0;transform:translateY(30px)}figcaption{font-size:1.2em}
 @media(max-width:600px){.album,.posters figure{grid-template-columns:1fr}.disc{width:170px;margin:auto}}
 @media(prefers-reduced-motion:reduce){.disc{animation:none}.posters figure{transition:none}}
+#art{width:48px;height:48px;object-fit:cover;border-radius:6px}.disc::before{content:"";position:absolute;inset:30%;border-radius:50%;background:var(--art,none) center/cover;z-index:1}.card .c{cursor:pointer}
 </style></head><body>
 <header><div class="w"><a class="brand" href="#top" data-t="name"></a><nav><a href="#works" data-t="works"></a><a href="#concerts" data-t="concerts"></a><a href="#courses" data-t="courses"></a><a href="#journal" data-t="journal"></a><a href="#about" data-t="about"></a><a href="#contact" data-t="contact"></a></nav><span><button id="theme" aria-label="Dark mode">◐</button><button id="lang"></button></span></div></header>
 <main id="top">
@@ -88,7 +89,7 @@ body.playing .disc{animation-play-state:running}@keyframes spin{to{transform:rot
 </main>
 <footer><div class="w">© <span data-t="name"></span> · <a href="https://instagram.com/homayoungolestan/" target="_blank" rel="noopener">Instagram</a></div></footer>
 <dialog id="work"><form method="dialog"><button aria-label="Close">✕</button></form><div id="detail"></div></dialog>
-<div id="player" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="now"></span><audio id="audio" controls></audio></div>
+<div id="player" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><img id="art" alt="" hidden><span id="now"></span><audio id="audio" controls></audio></div>
 <script type="module">
 const URL_='https://onfwdgwynwvxkgxwnhzw.supabase.co',KEY='sb_publishable_LbfwZs9nl26GuORlSN9Nkg_TIAaxwzi';
 const T={en:{play:'Listen to',upcoming:'Upcoming',past:'Past',press:'Press kit',copy:'Copy biography',copied:'Copied',photo:'Download photo',concerts:'Concerts',gallery:'Gallery',ask:'Ask about lessons',no_courses:'Course details are coming soon.',no_journal:'The first notes are coming soon.',name:'Homayoun Golestan',works:'Works',about:'About',contact:'Contact',title:'A Gallery of Sound',lead:'Homayoun Golestan, composer, pianist and music instructor',cta:'Explore the works',disco:'Discography',soon:'New recordings and scores are coming soon.',quote:'Every piece is a room. Come in and listen.',bio:'Homayoun Golestan is a composer, pianist and music instructor.',fn:'Your name',em:'Email',msg:'Message',send:'Send message',ok:'Your message was sent.',err:'The message could not be sent. Please try again or write on Instagram.',listen:'Listen',score:'View score',all:'All',timeline:'Timeline',courses:'Courses',journal:'Journal'},
@@ -108,8 +109,8 @@ function render(){
  const cap=p=>{const c=profile.content?.captions?.[p]?.[lang];if(c)return c;const k=Object.keys(CAP[lang]).find(k=>p.includes(k));return k?CAP[lang][k]:''};
  $('#concerts .pics').innerHTML=(im.concerts||['aban','mordad','bahman'].map(n=>`./images/concert-${n}.webp`)).map(p=>`<figure class="wait"><a href="${esc(src(p))}" target="_blank" rel="noopener"><img src="${esc(src(p))}" loading="lazy" alt="${esc(cap(p))}"></a><figcaption>${esc(cap(p))}</figcaption></figure>`).join('');
  document.querySelectorAll('.wait').forEach(e=>seen.observe(e));
- const tr=works.flatMap(w=>media.filter(m=>m.work_id===w.id&&m.media_type==='audio').map(m=>({n:L(w,'title'),u:src(m.storage_path)})));
- $('#tracks').innerHTML=tr.map(x=>`<li><button data-u="${esc(x.u)}" data-n="${esc(x.n)}">▶ ${esc(x.n)}</button></li>`).join('')||`<p>${t('soon')}</p>`;
+ const tr=works.flatMap(w=>media.filter(m=>m.work_id===w.id&&m.media_type==='audio').map(m=>({n:L(w,'title'),u:src(m.storage_path),c:src(w.cover_path)})));
+ $('#tracks').innerHTML=tr.map(x=>`<li><button data-u="${esc(x.u)}" data-i="${esc(x.c)}" data-n="${esc(x.n)}">▶ ${esc(x.n)}</button></li>`).join('')||`<p>${t('soon')}</p>`;
  document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
  document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
@@ -118,7 +119,7 @@ function render(){
  const cats=[...new Set(works.map(w=>w.category).filter(Boolean))];
  $('#filters').innerHTML=cats.length?['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c||t('all'))}</button>`).join(''):'';
  $('#grid').innerHTML=works.filter(w=>!cat||w.category===cat).map(w=>{const m=k=>media.find(x=>x.work_id===w.id&&x.media_type===k),a=m('audio'),d=m('document');
-  return `<article class="card"><div class="c" data-bg="${esc(src(w.cover_path))}"></div><div><h3><a href="#w-${esc(w.slug)}">${esc(L(w,'title'))} ↗</a></h3><p>${esc([w.year,w.category].filter(Boolean).join('، '))}<br>${esc(L(w,'description'))}</p>${a?`<button data-a="${esc(src(a.storage_path))}" data-n="${esc(L(w,'title'))}">▶ ${t('listen')}</button>`:''}${d?`<a target="_blank" rel="noopener" href="${esc(src(d.storage_path))}">${t('score')}</a>`:''}</div></article>`}).join('');
+  return `<article class="card"><div class="c" data-bg="${esc(src(w.cover_path))}"></div><div><h3><a href="#w-${esc(w.slug)}">${esc(L(w,'title'))} ↗</a></h3><p>${esc([w.year,w.category].filter(Boolean).join('، '))}<br>${esc(L(w,'description'))}</p>${a?`<button data-a="${esc(src(a.storage_path))}" data-i="${esc(src(w.cover_path))}" data-n="${esc(L(w,'title'))}">▶ ${t('listen')}</button>`:''}${d?`<a target="_blank" rel="noopener" href="${esc(src(d.storage_path))}">${t('score')}</a>`:''}</div></article>`}).join('');
  document.querySelectorAll('[data-bg]').forEach(e=>{if(e.dataset.bg)e.style.backgroundImage=`url("${encodeURI(e.dataset.bg)}")`});
  $('#short').textContent=$('#bio').textContent;open_();
  $('#empty').hidden=works.length>0;
@@ -131,7 +132,7 @@ function render(){
  const posts=extra.journal||[];$('#l-journal').innerHTML=posts.map(x=>item(x,[],L(x,'content')||L(x,'excerpt'))).join('');
  $('#journal').hidden=$('nav a[href="#journal"]').hidden=!posts.length;
  const f=works.map(w=>({w,m:media.find(m=>m.work_id===w.id&&m.media_type==='audio')})).find(x=>x.m),fb=$('#featured');
- fb.hidden=!f;if(f){fb.textContent=`▶ ${t('play')} ${L(f.w,'title')}`;fb.onclick=()=>play(src(f.m.storage_path),L(f.w,'title'))}
+ fb.hidden=!f;if(f){fb.textContent=`▶ ${t('play')} ${L(f.w,'title')}`;fb.onclick=()=>play(src(f.m.storage_path),L(f.w,'title'),src(f.w.cover_path))}
 }
 function open_(){
  const w=works.find(w=>'#w-'+w.slug===decodeURIComponent(location.hash)),d=$('#work');if(!w){if(d.open)d.close();return}
@@ -144,9 +145,9 @@ $('#work').onclose=()=>{$('#detail').innerHTML='';if(location.hash.startsWith('#
 $('#copy').onclick=()=>navigator.clipboard.writeText($('#short').textContent).then(()=>$('#copy').textContent=t('copied'));
 $('#lang').onclick=()=>{lang=lang==='en'?'fa':'en';try{localStorage.lang=lang}catch{}render()};
 $('#filters').onclick=e=>{if('c'in e.target.dataset){cat=e.target.dataset.c;render()}};
-function play(u,n){$('#player').hidden=false;$('#now').textContent=n;$('#audio').src=u;$('#audio').play()}
-$('#grid').onclick=e=>{const b=e.target.closest('[data-a]');if(b)play(b.dataset.a,b.dataset.n)};
-$('#tracks').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;document.querySelectorAll('#tracks li').forEach(l=>l.classList.toggle('on',l.contains(b)));play(b.dataset.u,b.dataset.n)};
+function play(u,n,c){$('.disc').style.setProperty('--art',c?`url("${encodeURI(c)}")`:'none');$('#art').hidden=!c;if(c)$('#art').src=c;$('#player').hidden=false;$('#now').textContent=n;$('#audio').src=u;$('#audio').play()}
+$('#grid').onclick=e=>{const b=e.target.closest('[data-a]');if(b)return play(b.dataset.a,b.dataset.n,b.dataset.i);const c=e.target.closest('.c')?.parentElement.querySelector('[data-a]');if(c)c.click()};
+$('#tracks').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;document.querySelectorAll('#tracks li').forEach(l=>l.classList.toggle('on',l.contains(b)));play(b.dataset.u,b.dataset.n,b.dataset.i)};
 $('#audio').onplay=()=>document.body.classList.add('playing');
 $('#audio').onpause=$('#audio').onended=()=>document.body.classList.remove('playing');
 $('#form').onsubmit=async e=>{e.preventDefault();const f=e.target;let ok=false;if(db){const{error}=await db.from('contact_messages').insert(Object.fromEntries(new FormData(f)));ok=!error}$('#status').textContent=t(ok?'ok':'err');if(ok)f.reset()};
