@@ -1,11 +1,19 @@
 <!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>پنل مدیریت</title>
-<style>body{font:16px/1.7 system-ui;background:#f1ebe2;color:#2b1d2b;max-width:680px;margin:auto;padding:16px}input,textarea,select,button{font:inherit;width:100%;box-sizing:border-box;padding:9px;margin:4px 0;border:1px solid #c9bdac;border-radius:6px}button{background:#8f4e2e;color:#fff}nav{display:flex;gap:4px;flex-wrap:wrap}nav button,.row button{width:auto}.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #d8cec0;align-items:center}[hidden]{display:none}</style></head><body>
-<h2>پنل مدیریت</h2><p id="msg" role="status"></p>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond&family=Vazirmatn&display=swap" rel="stylesheet"><style>:root{--bg:#f7f4ec;--ink:#141212;--red:#9e1b23;--line:#d9d3c5}
+@media(prefers-color-scheme:dark){:root{--bg:#121011;--ink:#f3efe4;--red:#c23a40;--line:#37302f}}
+body{font:16px/1.7 'EB Garamond',Vazirmatn,serif;background:var(--bg);color:var(--ink);max-width:720px;margin:auto;padding:0 16px 30px}
+body::before{content:"";display:block;height:20px;margin:0 -16px;background:repeating-linear-gradient(90deg,#fffdf6 0 17px,#141212 17px 19px)}
+input,textarea,select,button{font:inherit;width:100%;box-sizing:border-box;padding:9px;margin:4px 0;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink)}select option{color:#000}
+button{background:var(--red);color:#fff;cursor:pointer}nav{display:flex;gap:4px;flex-wrap:wrap}nav button,.row button,#lang{width:auto}.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);align-items:center}[hidden]{display:none}</style></head><body>
+<button id="lang" type="button"></button><h2 id="h"></h2><p id="msg" role="status"></p>
 <form id="login"><input name="email" type="email" placeholder="ایمیل" required><input name="password" type="password" placeholder="رمز" required><button>ورود</button></form>
 <div id="app" hidden><nav id="tabs"></nav><form id="edit"></form><form id="media" hidden><h3>فایل و ویدیوی این اثر</h3><select name="type"><option value="video">ویدیو (لینک یوتیوب)</option><option value="audio">صدا (MP3)</option><option value="document">نت (PDF)</option></select><input name="url" placeholder="لینک یوتیوب"><input name="file" type="file"><button>افزودن</button><div id="mlist"></div></form><div id="list"></div><button id="out">خروج</button></div>
 <script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://onfwdgwynwvxkgxwnhzw.supabase.co','sb_publishable_LbfwZs9nl26GuORlSN9Nkg_TIAaxwzi');
+const E={"پنل مدیریت": "Admin panel", "ایمیل": "Email", "رمز": "Password", "ورود": "Sign in", "خروج": "Sign out", "ذخیره": "Save", "حذف": "Delete", "ویرایش": "Edit", "افزودن": "Add", "مطمئنی؟": "Sure?", "وضعیت": "Status", "منتشر شده": "Published", "پیش‌نویس": "Draft", "انجام شد": "Done", "خطا: ": "Error: ", "این حساب دسترسی مدیر ندارد.": "This account is not an admin.", "آثار": "Works", "عنوان": "Title", "سال": "Year", "دسته (Piano, Chamber…)": "Category (Piano, Chamber…)", "توضیح": "Description", "عکس جلد": "Cover image", "کنسرت و رویداد": "Concerts and events", "تاریخ": "Date", "مکان": "Location", "دوره‌ها": "Courses", "خلاصه": "Summary", "مدت": "Duration", "شیوه برگزاری": "Format", "بلاگ": "Blog", "متن": "Text", "بیوگرافی": "Biography", "بیوگرافی انگلیسی": "English biography", "بیوگرافی فارسی": "Persian biography", "پیام‌ها": "Messages", "عنوان فارسی": "Persian title", "توضیح فارسی": "Persian description", "مکان فارسی": "Persian location", "خلاصه فارسی": "Persian summary", "مدت فارسی": "Persian duration", "شیوه برگزاری فارسی": "Persian format", "متن فارسی": "Persian text", "فایل و ویدیوی این اثر": "Files and video for this work", "ویدیو (لینک یوتیوب)": "Video (YouTube link)", "صدا (MP3)": "Audio (MP3)", "نت (PDF)": "Score (PDF)", "لینک یوتیوب": "YouTube link"};
+let lang='fa';try{lang=localStorage.lang==='en'?'en':'fa'}catch{}
+const tr=s=>lang==='en'&&E[s]||s;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={works:['آثار','title:عنوان','year:سال','category:دسته (Piano, Chamber…)','description*:توضیح','title_fa:عنوان فارسی','description_fa*:توضیح فارسی','cover_path@:عکس جلد'],
 timeline_events:['کنسرت و رویداد','title:عنوان','event_date#:تاریخ','location:مکان','description*:توضیح','title_fa:عنوان فارسی','location_fa:مکان فارسی','description_fa*:توضیح فارسی'],
@@ -14,20 +22,20 @@ blog_posts:['بلاگ','title:عنوان','excerpt:خلاصه','content*:متن'
 site_profile:['بیوگرافی','biography*:بیوگرافی انگلیسی','biography_fa*:بیوگرافی فارسی'],
 contact_messages:['پیام‌ها']};
 let tab='works',rows=[],cur=null;
-const say=e=>$('#msg').textContent=e?'خطا: '+e.message:'انجام شد';
+const say=e=>$('#msg').textContent=e?tr('خطا: ')+e.message:tr('انجام شد');
 const fields=()=>S[tab].slice(1).map(f=>{const[k,l]=f.split(':');return{k:k.replace(/[*#@]/,''),t:k.slice(-1),l}});
 async function upload(f){const path=crypto.randomUUID()+'.'+f.name.split('.').pop().toLowerCase();const{error}=await db.storage.from('artist-media').upload(path,f);if(error){say(error);throw error}return path}
 function form(){
  const msg=tab==='contact_messages',one=tab==='site_profile';if(one)cur=rows[0]||null;
  $('#edit').hidden=msg;
- $('#edit').innerHTML=fields().map(({k,t,l})=>`<label>${l}${t==='*'?`<textarea name="${k}" rows="4">${esc(cur?.[k])}</textarea>`:t==='@'?`<input type="file" name="${k}" accept="image/*">`:`<input name="${k}" type="${t==='#'?'date':k==='year'?'number':'text'}" value="${esc(cur?.[k])}" ${k==='title'?'required':''}>`}</label>`).join('')+(one?'':`<label>وضعیت<select name="status"><option value="published">منتشر شده</option><option value="draft" ${cur?.status==='draft'?'selected':''}>پیش‌نویس</option></select></label>`)+'<button>ذخیره</button>';
+ $('#edit').innerHTML=fields().map(({k,t,l})=>`<label>${tr(l)}${t==='*'?`<textarea name="${k}" rows="4">${esc(cur?.[k])}</textarea>`:t==='@'?`<input type="file" name="${k}" accept="image/*">`:`<input name="${k}" type="${t==='#'?'date':k==='year'?'number':'text'}" value="${esc(cur?.[k])}" ${k==='title'?'required':''}>`}</label>`).join('')+(one?'':`<label>${tr('وضعیت')}<select name="status"><option value="published">${tr('منتشر شده')}</option><option value="draft" ${cur?.status==='draft'?'selected':''}>${tr('پیش‌نویس')}</option></select></label>`)+`<button>${tr('ذخیره')}</button>`;
  $('#media').hidden=!(tab==='works'&&cur);if(!$('#media').hidden)media();
 }
-async function media(){const{data}=await db.from('work_media').select('*').eq('work_id',cur.id);$('#mlist').innerHTML=(data||[]).map(m=>`<div class="row"><span>${esc(m.media_type)}: ${esc(m.storage_path)}</span><button type="button" data-m="${m.id}">حذف</button></div>`).join('')}
+async function media(){const{data}=await db.from('work_media').select('*').eq('work_id',cur.id);$('#mlist').innerHTML=(data||[]).map(m=>`<div class="row"><span>${esc(m.media_type)}: ${esc(m.storage_path)}</span><button type="button" data-m="${m.id}">${tr('حذف')}</button></div>`).join('')}
 async function load(){cur=null;const{data,error}=await db.from(tab).select('*');if(error)say(error);rows=data||[];form();
- $('#list').innerHTML=tab==='site_profile'?'':rows.map((x,i)=>`<div class="row"><p>${tab==='contact_messages'?`<b>${esc(x.full_name)}</b> ${esc(x.email)}<br>${esc(x.message)}`:esc(x.title)}</p><span>${tab==='contact_messages'?'':`<button data-e="${i}">ویرایش</button> `}<button data-d="${x.id}">حذف</button></span></div>`).join('')}
-async function start(){const{data}=await db.auth.getUser(),u=data.user,ok=u?.app_metadata?.role==='admin';$('#app').hidden=!ok;$('#login').hidden=ok;if(ok)load();else if(u){$('#msg').textContent='این حساب دسترسی مدیر ندارد.';await db.auth.signOut()}}
-$('#tabs').innerHTML=Object.entries(S).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
+ $('#list').innerHTML=tab==='site_profile'?'':rows.map((x,i)=>`<div class="row"><p>${tab==='contact_messages'?`<b>${esc(x.full_name)}</b> ${esc(x.email)}<br>${esc(x.message)}`:esc(x.title)}</p><span>${tab==='contact_messages'?'':`<button data-e="${i}">${tr('ویرایش')}</button> `}<button data-d="${x.id}">${tr('حذف')}</button></span></div>`).join('')}
+async function start(){const{data}=await db.auth.getUser(),u=data.user,ok=u?.app_metadata?.role==='admin';$('#app').hidden=!ok;$('#login').hidden=ok;if(ok)load();else if(u){$('#msg').textContent=tr('این حساب دسترسی مدیر ندارد.');await db.auth.signOut()}}
+const tabs=()=>$('#tabs').innerHTML=Object.entries(S).map(([k,v])=>`<button data-k="${k}">${tr(v[0])}</button>`).join('');
 $('#tabs').onclick=e=>{if(e.target.dataset.k){tab=e.target.dataset.k;$('#msg').textContent='';load()}};
 $('#login').onsubmit=async e=>{e.preventDefault();const{error}=await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));if(error)say(error);else start()};
 $('#out').onclick=async()=>{await db.auth.signOut();location.reload()};
@@ -36,6 +44,15 @@ $('#edit').onsubmit=async e=>{e.preventDefault();const o={};for(const{k,t}of fie
  const{error}=cur?await db.from(tab).update(o).eq('id',cur.id):await db.from(tab).insert(tab==='site_profile'?{id:1,...o}:o);say(error);if(!error)load()};
 $('#media').onsubmit=async e=>{e.preventDefault();const f=e.target,file=f.elements.file.files[0],path=file?await upload(file):f.elements.url.value.trim();if(!path)return;const{error}=await db.from('work_media').insert({work_id:cur.id,media_type:f.elements.type.value,storage_path:path});say(error);f.reset();media()};
 $('#media').onclick=async e=>{const id=e.target.dataset.m;if(id){say((await db.from('work_media').delete().eq('id',id)).error);media()}};
-$('#list').onclick=async e=>{const b=e.target;if(b.dataset.e){cur=rows[b.dataset.e];form();scrollTo(0,0)}else if(b.dataset.d){if(b.textContent==='حذف'){b.textContent='مطمئنی؟';return}say((await db.from(tab).delete().eq('id',b.dataset.d)).error);load()}};
-start();
+$('#list').onclick=async e=>{const b=e.target;if(b.dataset.e){cur=rows[b.dataset.e];form();scrollTo(0,0)}else if(b.dataset.d){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=tr('مطمئنی؟');return}say((await db.from(tab).delete().eq('id',b.dataset.d)).error);load()}};
+function ui(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+ $('#lang').textContent=lang==='fa'?'English':'فارسی';$('#h').textContent=document.title=tr('پنل مدیریت');
+ const set=(q,p,v)=>{const e=$(q);if(e)e[p]=tr(v)};
+ set('#login [name=email]','placeholder','ایمیل');set('#login [name=password]','placeholder','رمز');set('#login button','textContent','ورود');set('#out','textContent','خروج');
+ set('#media h3','textContent','فایل و ویدیوی این اثر');set('#media>button','textContent','افزودن');set('#media [name=url]','placeholder','لینک یوتیوب');
+ set('[value=video]','textContent','ویدیو (لینک یوتیوب)');set('[value=audio]','textContent','صدا (MP3)');set('[value=document]','textContent','نت (PDF)');tabs();
+}
+$('#lang').onclick=()=>{lang=lang==='fa'?'en':'fa';try{localStorage.lang=lang}catch{}ui();if(!$('#app').hidden)load()};
+ui();start();
 </script></body></html>
