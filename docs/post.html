@@ -89,7 +89,8 @@ nav a.here{color:var(--rust);border-bottom:2px solid}
 .post .cover{display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:56px;color:var(--rust);background:color-mix(in srgb,var(--ink) 5%,transparent);margin-bottom:8px}
 .post img{width:100%;height:100%;object-fit:cover}
 </style>
-<style>article{max-width:720px;margin:auto;padding:32px 16px 80px}article img{width:100%;max-height:420px;object-fit:cover;border-radius:10px}#body{white-space:pre-wrap}header{position:sticky;top:0;z-index:5;background:var(--bg)}nav a[data-n=journal]{color:var(--rust)}</style></head>
+<style>article{max-width:720px;margin:auto;padding:32px 16px 80px}article img{width:100%;max-height:420px;object-fit:cover;border-radius:10px}#body{white-space:pre-wrap}header{position:sticky;top:0;z-index:5;background:var(--bg)}nav a[data-n=journal]{color:var(--rust)}@media(max-width:600px){nav{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:15px}nav a{padding:8px 0}article h1{font-size:34px}}
+</style></head>
 <body><header><div class="w"><a class="brand" href="./index.html" data-n="name"></a><nav><a href="./index.html#works" data-n="works"></a><a href="./index.html#concerts" data-n="concerts"></a><a href="./index.html#courses" data-n="courses"></a><a href="./index.html#journal" data-n="journal"></a><a href="./index.html#about" data-n="about"></a><a href="./index.html#contact" data-n="contact"></a></nav><span><button id="theme" type="button" aria-label="Dark mode">◐</button><button id="lang" type="button"></button></span></div></header><article><p><a class="btn" id="back" href="./index.html#journal"></a></p><img id="cover" alt="" hidden><h1 id="h">…</h1><p id="body"></p></article>
 <script type="module">
 const URL_='https://onfwdgwynwvxkgxwnhzw.supabase.co',KEY='sb_publishable_LbfwZs9nl26GuORlSN9Nkg_TIAaxwzi';
